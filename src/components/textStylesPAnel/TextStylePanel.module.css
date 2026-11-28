@@ -1,0 +1,54 @@
+.panel {
+  margin-top: 16px;
+  padding: 16px;
+  background-color: #e3f2fd;
+  border: 1px solid #90caf9;
+  border-radius: 4px;
+}
+
+.title {
+  margin: 0 0 12px 0;
+  font-size: 14px;
+  color: #1565c0;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.row label {
+  min-width: 80px;
+  font-size: 14px;
+}
+
+.select {
+  padding: 4px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.sizeControls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sizeControls button {
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.numberInput {
+  width: 60px;
+  padding: 4px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  text-align: center;
+}

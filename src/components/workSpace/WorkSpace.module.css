@@ -1,0 +1,49 @@
+.workspaceContainer {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  background-color: #f9f9f9;
+  height: 100%; 
+}
+
+.mainEditor {
+  display: flex;
+  flex-direction: column;
+  flex: 1; 
+  padding: 24px;
+  gap: 16px;
+  overflow-y: auto;
+  align-items: center;
+}
+
+.previewArea {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  max-width: 900px;
+}
+
+.previewArea > div {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  background: white;
+}
+
+.sidebar {
+  width: 340px;
+  background-color: #ffffff;
+  border-left: 1px solid #e0e0e0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.emptyWorkspace {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  color: #999;
+}

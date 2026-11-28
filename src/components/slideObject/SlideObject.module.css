@@ -1,0 +1,24 @@
+.textObject {
+  box-sizing: border-box;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  overflow: hidden
+}
+
+.imageObject {
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none
+}
+
+.resizeHandle {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  background-color: #4a90e2;
+  border: 1px solid white;
+  cursor: nwse-resize;
+  z-index: 20
+}
