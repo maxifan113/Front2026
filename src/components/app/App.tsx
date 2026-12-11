@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useHistoryUI } from '../../hooks/useHistory.js';
-import { getCurrentPresentationState, addEditorChangeHandler, getPrevievMode, setPreviewMode } from '../../editor.js';
+import { getCurrentPresentationState, addEditorChangeHandler, getPrevievMode, setPreviewMode, useHistoryUI } from '../../index.js';
 import type { Presentation } from '../../index.js';
 import { WorkSpace } from '../workSpace/WorkSpace.js';
 import { SlideList } from '../slideList/SlideList.js';
