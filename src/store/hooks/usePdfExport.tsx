@@ -2,8 +2,8 @@ import { useCallback } from 'react';
 import { jsPDF } from 'jspdf';
 import html2canvas from 'html2canvas';
 import { createRoot } from 'react-dom/client';
-import { SlidePreview } from '../components/slidePreview/SlidePreview.js';
-import type { Presentation } from '../types/presentations.js';
+import { SlidePreview } from '../../components/slidePreview/SlidePreview.js';
+import type { Presentation } from '../../types/presentations.js';
 
 export function usePdfExport() {
   const exportToPdf = useCallback(async (presentation: Presentation) => {

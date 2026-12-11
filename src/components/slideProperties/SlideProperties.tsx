@@ -3,7 +3,8 @@ import { Button } from '../button/Button.js';
 import { TextInput } from '../textInput/TextInput.js';
 import { BackgroundPanel } from '../backgroundPanel/BackgroundPanel.js';
 import type { Slide, AddTextParams, AddImageParams } from '../../index.js';
-import { dispatch, addTextToCurrentSlide, addImageToCurrentSlide } from '../../index.js';
+import { useAppDispatch } from '../../store/hooks.js'
+import { addTextToCurrentSlide, addImageToCurrentSlide } from '../../store/slices/presentationSlice.js';
 import styles from './SlideProperties.module.css';
 
 type SlidePropertiesProps = {
@@ -11,18 +12,21 @@ type SlidePropertiesProps = {
 };
 
 function SlideProperties({ slide }: SlidePropertiesProps) {
+  const dispatch = useAppDispatch();
+
   const [textContent, setTextContent] = useState('Новый текст');
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  
 
   function handleAddText() {
     if (!textContent.trim()) return;
-    dispatch<AddTextParams>(addTextToCurrentSlide, {
+    dispatch(addTextToCurrentSlide({
       slideId: slide.id,
       text: textContent,
       x: 50, y: 50, width: 300, height: 60,
       fontFamily: 'Arial', fontSize: 24, color: '#000000'
-    });
+    }));
     setTextContent('Новый текст')
   };
 
@@ -41,11 +45,11 @@ function SlideProperties({ slide }: SlidePropertiesProps) {
   function handleAddImage() {
     if (!imageUrl) return;
     
-    dispatch<AddImageParams>(addImageToCurrentSlide, {
+    dispatch(addImageToCurrentSlide({
       slideId: slide.id,
       imageUrl: imageUrl,
       x: 200, y: 150, width: 300, height: 200
-    });
+    }));
 
     setImageUrl(null);
     if (fileInputRef.current) fileInputRef.current.value = '';

@@ -1,5 +1,5 @@
 import { useDispatch, useSelector, type TypedUseSelectorHook } from 'react-redux';
-import type { RootState } from './types.js';
+import type { RootState } from './type.js';
 import { store } from './index.js';
 
 export type AppDispatch = typeof store.dispatch;

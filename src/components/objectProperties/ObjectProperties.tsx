@@ -1,6 +1,7 @@
 import { TextStylePanel } from '../textStylesPAnel/TextStylePanel.js';
 import { Button } from '../button/Button.js';
-import { dispatch, removeObjectFromSlide } from '../../index.js';
+import { useAppDispatch } from '../../store/hooks.js';
+import { removeObjectFromSlide} from '../../store/slices/presentationSlice.js';
 import type { Slide } from '../../types/slide.js';
 import styles from './ObjectProperties.module.css';
 
@@ -10,6 +11,7 @@ type ObjectPropertiesProps = {
 };
 
 function ObjectProperties({ slide, selectedIds }: ObjectPropertiesProps) {
+  const dispatch = useAppDispatch();
   if (selectedIds.length === 0) {
     return (
       <div className={styles.emptyPanel}>
@@ -26,7 +28,7 @@ function ObjectProperties({ slide, selectedIds }: ObjectPropertiesProps) {
           text="Удалить выделенные" 
           onClick={() => {
             selectedIds.forEach(id => {
-              dispatch(removeObjectFromSlide, { slideId: slide.id, objectId: id });
+              dispatch(removeObjectFromSlide({ slideId: slide.id, objectId: id }));
             });
           }} 
         />
@@ -53,7 +55,7 @@ function ObjectProperties({ slide, selectedIds }: ObjectPropertiesProps) {
 
       <Button 
         text="Удалить объект" 
-        onClick={() => dispatch(removeObjectFromSlide, { slideId: slide.id, objectId: selectedObj.id })} 
+        onClick={() => dispatch(removeObjectFromSlide({ slideId: slide.id, objectId: selectedObj.id }))}
       />
     </div>
   );

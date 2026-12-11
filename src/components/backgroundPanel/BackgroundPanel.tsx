@@ -1,7 +1,13 @@
 import { useState, useRef } from 'react';
-import { dispatch,   updateSlideBackgroundColor,  updateSlideBackgroundImage,  updateSlideBackgroundGradient,  washSlideBackground } from '../../index.js';
-import type { SetBgGradientParams, SetBgImageParams, SetBgColorParams, Slide } from '../../index.js';
+import { useAppDispatch } from '../../store/hooks.js';
+import { 
+  setSlideBackgroundColor, 
+  setSlideBackgroundImage, 
+  setSlideBackgroundGradient, 
+  clearSlideBackground 
+} from '../../store/slices/presentationSlice.js';
 import { Button } from '../button/Button.js';
+import type { Slide } from '../../index.js';
 import styles from './BackgroundPanel.module.css';
 
 type BackgroundPanelProps = {
@@ -9,6 +15,7 @@ type BackgroundPanelProps = {
 };
 
 function BackgroundPanel({ slide }: BackgroundPanelProps) {
+  const dispatch = useAppDispatch();
   const fileInputRef = useRef<HTMLInputElement>(null);
   
   const [gradColor1, setGradColor1] = useState('#000000');
@@ -18,7 +25,7 @@ function BackgroundPanel({ slide }: BackgroundPanelProps) {
   const currentColor = slide.background.type === 'color' ? slide.background.value : '#ffffff';
 
   function handleColorChange(color: string) {
-    dispatch<SetBgColorParams>(updateSlideBackgroundColor, { slideId: slide.id, color });
+    dispatch(setSlideBackgroundColor({ slideId: slide.id, color }));
   }
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -28,22 +35,24 @@ function BackgroundPanel({ slide }: BackgroundPanelProps) {
     const reader = new FileReader();
     reader.onload = (event) => {
       const result = event.target?.result;
-      if (typeof result === 'string') dispatch<SetBgImageParams>(updateSlideBackgroundImage, { slideId: slide.id, imageUrl: result })
+      if (typeof result === 'string') {
+        dispatch(setSlideBackgroundImage({ slideId: slide.id, imageUrl: result }));
+      }
     };
     reader.readAsDataURL(file);
-    if (fileInputRef.current) fileInputRef.current.value = ''
+    if (fileInputRef.current) fileInputRef.current.value = '';
   }
 
   function handleGradientApply() {
-    dispatch<SetBgGradientParams>(updateSlideBackgroundGradient, { 
+    dispatch(setSlideBackgroundGradient({ 
       slideId: slide.id, 
       colors: [gradColor1, gradColor2], 
       angle: gradAngle 
-    });
+    }));
   }
 
   function handleClear() {
-    dispatch(washSlideBackground, { slideId: slide.id });
+    dispatch(clearSlideBackground({ slideId: slide.id }));
   }
 
   return (

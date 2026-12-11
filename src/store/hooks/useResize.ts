@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
-import { dispatch, resizeObjectInSlide } from '../index.js';
-import type { Slide, ResizeObjectParams } from '../index.js';
+import { useAppDispatch } from '../hooks.js'; 
+import { resizeObjectInSlide } from '../slices/presentationSlice.js'; 
+import type { Slide } from '../../types/slide.js';
+
 
 export function useResize(slide: Slide | null) {
   const [isResizing, setIsResizing] = useState(false);
@@ -14,6 +16,7 @@ export function useResize(slide: Slide | null) {
 
   useEffect(() => {
   if (!isResizing || !slide) return;
+  const dispatch = useAppDispatch();
 
   function handleMouseMove(e: MouseEvent) {
     if (!resizeStartRef.current || !slide) return;
@@ -24,12 +27,12 @@ export function useResize(slide: Slide | null) {
     const newWidth = Math.max(30, resizeStartRef.current.startWidth + dx);
     const newHeight = Math.max(30, resizeStartRef.current.startHeight + dy);
 
-    dispatch<ResizeObjectParams>(resizeObjectInSlide, {
+    dispatch(resizeObjectInSlide({
       slideId: slide!.id,
       objectId: resizeStartRef.current.objectId,
       newWidth,
       newHeight
-    })
+    }))
   }
 
   function handleMouseUp() {

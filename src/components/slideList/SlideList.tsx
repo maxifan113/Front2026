@@ -1,5 +1,5 @@
-import { dispatch } from '../../index.js';
-import { setActiveSlide } from '../../functions/slides.js';
+import { useAppDispatch } from '../../store/hooks.js'
+import { setActiveSlide} from '../../store/slices/presentationSlice.js';
 import { SlidePreview } from '../slidePreview/SlidePreview.js';
 import type { Presentation } from '../../types/presentations.js';
 import styles from './SlideList.module.css';
@@ -9,8 +9,9 @@ type SlideListProp = {
 };
 
 function SlideList({presentation}: SlideListProp) {
+  const dispatch = useAppDispatch();
   function handleSlideClick(slideId: string) {
-    dispatch<string>(setActiveSlide, slideId)
+    dispatch(setActiveSlide(slideId))
   };
 
   return (

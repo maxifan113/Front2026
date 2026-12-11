@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
-import { getCurrentPresentationState, addEditorChangeHandler, getPrevievMode, setPreviewMode, useHistoryUI } from '../../index.js';
-import type { Presentation } from '../../index.js';
+import { useEffect } from 'react';
+import { useAppDispatch, useAppSelector } from '../../store/hooks.js';
+import { setPreviewMode } from '../../store/slices/presentationSlice.js';
+import { useHistoryUI } from '../../store/hooks/useHistoryUI.js';
 import { WorkSpace } from '../workSpace/WorkSpace.js';
 import { SlideList } from '../slideList/SlideList.js';
 import { ToolBar } from '../toolBar/ToolBar.js';
@@ -8,44 +9,40 @@ import { PreviewOverlay } from '../previewOverlay/PreviewOverlay.js';
 import styles from './App.module.css';
 
 function App() {
-  const [presentation, setPresentation] = useState<Presentation | null>(getCurrentPresentationState());
-  const [isPreview, setIsPreviev] = useState<boolean>(getPrevievMode())
+  const dispatch = useAppDispatch();
+  
+  const presentation = useAppSelector((state) => state.presentation.presentation);
+  const isPreview = useAppSelector((state) => state.presentation.isPreviewMode);
+  
   const { canUndo, canRedo, onUndo, onRedo } = useHistoryUI();
 
-  useEffect( () => {
-    const unSubscribe = addEditorChangeHandler(() => {
-      setPresentation(getCurrentPresentationState());
-      setIsPreviev(getPrevievMode())
-    });
-
-    return unSubscribe
-  }, []);
-
   useEffect(() => {
-  function handleKeyDown(e: KeyboardEvent) {
-    if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
-      e.preventDefault();
-      onUndo();
+    function handleKeyDown(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
+        e.preventDefault();
+        onUndo();
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key === 'y') {
+        e.preventDefault();
+        onRedo();
+      }
     }
-    if ((e.ctrlKey || e.metaKey) && e.key === 'y') {
-      e.preventDefault();
-      onRedo();
-    }
-  }
-  window.addEventListener('keydown', handleKeyDown);
-  return () => window.removeEventListener('keydown', handleKeyDown);
-}, [onUndo, onRedo]);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onUndo, onRedo]);
 
-  if (!presentation) return <div className = {styles.loading}>Loading...</div>;
-  
+  if (!presentation) {
+    return <div className={styles.loading}>Загрузка...</div>;
+  }
+
   if (isPreview) {
     return (
       <PreviewOverlay 
         presentation={presentation} 
-        onClose={() => setPreviewMode(false)} 
+        onClose={() => dispatch(setPreviewMode(false))}
       />
     );
-    }
+  }
 
   return (
     <div className={styles.app}>
@@ -64,4 +61,4 @@ function App() {
   );
 }
 
-export { App }
+export { App };

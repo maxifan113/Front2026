@@ -1,9 +1,11 @@
-import { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import styles from './Workspace.module.css';
 import { SlidePreview } from '../slidePreview/SlidePreview.js';
 import { SlideProperties } from '../slideProperties/SlideProperties.js';
 import { ObjectProperties } from '../objectProperties/ObjectProperties.js';
-import type { Presentation} from '../../index.js';
+import type { Presentation } from '../../types/presentations.js';
+import { useAppDispatch, useAppSelector } from '../../store/hooks.js';
+import { setSelectedObjects } from '../../store/slices/presentationSlice.js';
 import { useDrag, useResize, useDeleteObject } from '../../index.js';
 
 
@@ -12,18 +14,18 @@ type WorkspaceProps = {
 };
 
 function WorkSpace({ presentation }: WorkspaceProps) {
+  const dispatch = useAppDispatch();
+  const selectСontentIds = useAppSelector((state) => state.presentation.selectedObjectIds);
   const activeSlide = presentation.slides.find((s) => s.id === presentation.activeSlideId) ?? null;
-  const [selectСontentIds, setSelectContentIds] = useState<string[]>([]);
-
   const previewRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    setSelectContentIds([]);
-  }, [activeSlide?.id]);
+    dispatch(setSelectedObjects([]));
+  }, [activeSlide?.id, dispatch]);
 
   const { handleDragStart } = useDrag(activeSlide, selectСontentIds);
   const { handleResizeStart } = useResize(activeSlide);
-  useDeleteObject(activeSlide, selectСontentIds, setSelectContentIds);
+  useDeleteObject(activeSlide, selectСontentIds, (ids) => dispatch(setSelectedObjects(ids)));
 
   if (!activeSlide) {
     return (
@@ -40,7 +42,7 @@ function WorkSpace({ presentation }: WorkspaceProps) {
           <SlidePreview 
             slide={activeSlide} 
             selectСontentIds={selectСontentIds}
-            onSelect={setSelectContentIds}
+            onSelect={(ids) => dispatch(setSelectedObjects(ids))}
             onDragStart={handleDragStart}
             onResizeStart={handleResizeStart}
           />

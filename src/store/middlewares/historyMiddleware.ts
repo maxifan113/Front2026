@@ -1,5 +1,5 @@
 import type { Middleware } from '@reduxjs/toolkit';
-import type { RootState } from '../types.js';
+import type { RootState } from '../type.js';
 import { pushHistory } from '../slices/historySlice.js';
 
 const ignoreActions = [

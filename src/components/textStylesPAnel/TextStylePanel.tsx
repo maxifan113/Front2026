@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import { dispatch, updateTextStyleInSlide } from '../../index.js';
-import {TextInput} from './../textInput/TextInput.js'
-import type { TextObject } from '../../types/objects.js';
+import { useAppDispatch } from '../../store/hooks.js'
+import { updateTextStyleInSlide } from '../../store/slices/presentationSlice.js';
+import type { TextObject } from '../../index.js';
 import styles from './TextStylePanel.module.css';
 
 type TextStylePanelProps = {
@@ -12,6 +12,7 @@ type TextStylePanelProps = {
 const FONTS = ['Arial', 'Times New Roman', 'Courier New', 'Georgia', 'Verdana'];
 
 function TextStylePanel({ slideId, object }: TextStylePanelProps) {
+  const dispatch = useAppDispatch();
   const [fontFamily, setFontFamily] = useState(object.fontFamily);
   const [fontSize, setFontSize] = useState(object.fontSize);
   const [fontColor, setFontColor] = useState(object.color);
@@ -23,13 +24,13 @@ function TextStylePanel({ slideId, object }: TextStylePanelProps) {
   }, [object.id, object.fontFamily, object.fontSize, object.color]);
 
   function applyChanges(newFamily: string, newSize: number, newColor: string) {
-    dispatch(updateTextStyleInSlide, {
+    dispatch(updateTextStyleInSlide({
       slideId,
       objectId: object.id,
       fontFamily: newFamily,
       fontSize: newSize,
       color: newColor
-    })
+    }))
   }
 
   return (

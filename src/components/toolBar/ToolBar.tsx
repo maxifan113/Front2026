@@ -1,7 +1,9 @@
 import { TextInput } from '../textInput/TextInput.js';
 import { Button } from '../button/Button.js';
-import { dispatch, setPreviewMode, updatePresentationName, usePdfExport, addSlide } from '../../index.js';
-import type { Presentation } from '../../index.js';
+import { usePdfExport } from '../../store/hooks/usePdfExport.js';
+import { useAppDispatch } from '../../store/hooks.js'
+import { updatePresentationName, addSlide, setPreviewMode } from '../../store/slices/presentationSlice.js';
+import type { Presentation } from '../../types/presentations.js';
 import styles from './Toolbar.module.css';
 
 type ToolbarProps = {
@@ -13,18 +15,19 @@ type ToolbarProps = {
 };
 
 function ToolBar({ presentation, canUndo, canRedo, onUndo, onRedo }: ToolbarProps) {
+  const dispatch = useAppDispatch();
   const { exportToPdf } = usePdfExport();
 
   function handleNameChange(newName: string) {
-    dispatch<string>(updatePresentationName, newName)
+    dispatch(updatePresentationName(newName))
   };
 
   function handleAddSlide() {
-    dispatch(addSlide, undefined);
+    dispatch(addSlide(undefined))
   };
 
   function handlePreview() {
-    setPreviewMode(true)
+    dispatch(setPreviewMode(true))
   };
 
   return (

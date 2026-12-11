@@ -5,9 +5,7 @@ export * from './functions/objects.js';
 export * from './functions/presentations.js';
 export * from './functions/slides.js';
 export * from './functions/support.js';
-export * from './editor.js'
-export * from './hooks/useDeleteObject.js';
-export * from './hooks/useDrag.js';
-export * from './hooks/useHistory.js';
-export * from './hooks/usePdfExport.js';
-export * from './hooks/useResize.js';
+export * from './store/hooks/useDeleteObject.js';
+export * from './store/hooks/useDrag.js';
+export * from './store/hooks/usePdfExport.js';
+export * from './store/hooks/useResize.js';
