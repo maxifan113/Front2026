@@ -38,7 +38,6 @@ function App() {
   if (isPreview) {
     return (
       <PreviewOverlay 
-        presentation={presentation} 
         onClose={() => dispatch(setPreviewMode(false))}
       />
     );
@@ -47,15 +46,14 @@ function App() {
   return (
     <div className={styles.app}>
       <ToolBar 
-        presentation={presentation} 
         canUndo={canUndo} 
         canRedo={canRedo} 
         onUndo={onUndo} 
         onRedo={onRedo} 
       />
       <div className={styles.mainArea}>
-        <SlideList presentation={presentation} />
-        <WorkSpace presentation={presentation} />
+        <SlideList/>
+        <WorkSpace/>
       </div>
     </div>
   );

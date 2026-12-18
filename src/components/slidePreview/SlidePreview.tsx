@@ -8,9 +8,10 @@ type SlidePreviewProps = {
   onSelect?: (ids: string[]) => void;
   onDragStart?: (e: React.MouseEvent, objectId: string) => void;
   onResizeStart?: (e: React.MouseEvent, objectId: string) => void;
+  draftPositions?: { id: string; x: number; y: number }[]; 
 };
 
-function SlidePreview({ slide, selectСontentIds = [], onSelect, onDragStart, onResizeStart }: SlidePreviewProps) {
+function SlidePreview({ slide, selectСontentIds = [], onSelect, onDragStart, onResizeStart, draftPositions = [] }: SlidePreviewProps) {
   const backgroundStyle: React.CSSProperties = {};
 
   if (slide.background.type === 'color') {
@@ -46,18 +47,24 @@ function SlidePreview({ slide, selectСontentIds = [], onSelect, onDragStart, on
   }
 
   return (
-<div className={styles.preview} style={backgroundStyle} onClick={handleContainerClick} id="active-slide-preview">
-  {slide.objects.map((obj) => (
-    <SlideObject 
-      key={obj.id} 
-      object={obj} 
-      isSelected={selectСontentIds.includes(obj.id)}
-      onClick={(e) => handleObjectClick(e, obj.id)}
-      onMouseDown={(e) => { if (onDragStart) onDragStart(e, obj.id) }}
-      onResizeStart={onResizeStart}
-    />
-  ))}
-</div>
+    <div className={styles.preview} style={backgroundStyle} onClick={handleContainerClick} id="active-slide-preview">
+      {slide.objects.map((obj) => {
+        const draft = draftPositions.find(p => p.id === obj.id);
+        
+        const displayObject = draft ? { ...obj, x: draft.x, y: draft.y } : obj;
+        
+        return (
+          <SlideObject 
+            key={obj.id} 
+            object={displayObject}  // 👈 рендерим с черновиком!
+            isSelected={selectСontentIds.includes(obj.id)}
+            onClick={(e) => handleObjectClick(e, obj.id)}
+            onMouseDown={(e) => { if (onDragStart) onDragStart(e, obj.id) }}
+            onResizeStart={onResizeStart}
+          />
+        );
+      })}
+    </div>
   );
 }
 

@@ -7,7 +7,7 @@ function generateId(): string {
 type MoveSlideParams = {slideId: string, newIndex: number};
 // Work with object on slide
 type CommonObjectParams = {slideId: string, objectId: string};
-type DeleteObjectParams = CommonObjectParams;
+type DeleteObjectParams = {slideId: string, objectIds: string[]};
 type MoveObjectParams = CommonObjectParams & {newX: number, newY: number};
 type ResizeObjectParams = CommonObjectParams & {newWidth: number, newHeight: number};
 // Add object on slide

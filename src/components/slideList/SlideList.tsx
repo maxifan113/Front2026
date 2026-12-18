@@ -1,23 +1,24 @@
-import { useAppDispatch } from '../../store/hooks.js'
-import { setActiveSlide} from '../../store/slices/presentationSlice.js';
+import { useCallback } from 'react';
+import { useAppDispatch, useAppSelector } from '../../store/hooks.js';
+import { setActiveSlide } from '../../store/slices/presentationSlice.js';
 import { SlidePreview } from '../slidePreview/SlidePreview.js';
-import type { Presentation } from '../../types/presentations.js';
 import styles from './SlideList.module.css';
 
-type SlideListProp = {
-  presentation: Presentation
-};
-
-function SlideList({presentation}: SlideListProp) {
+function SlideList() {
   const dispatch = useAppDispatch();
-  function handleSlideClick(slideId: string) {
-    dispatch(setActiveSlide(slideId))
-  };
+  const slides = useAppSelector((state) => state.presentation.presentation?.slides ?? []);
+  const activeSlideId = useAppSelector((state) => state.presentation.presentation?.activeSlideId);
+
+  const handleSlideClick = useCallback((slideId: string) => {
+    dispatch(setActiveSlide(slideId));
+  }, [dispatch]);
+
+  if (slides.length === 0) return null;
 
   return (
     <div className={styles.slideList}>
-      {presentation.slides.map((slide, index) => {
-        const isActive = slide.id === presentation.activeSlideId;
+      {slides.map((slide, index) => {
+        const isActive = slide.id === activeSlideId;
 
         return (
           <div
@@ -31,16 +32,16 @@ function SlideList({presentation}: SlideListProp) {
                 transform: 'scale(0.25)',
                 transformOrigin: 'top left',
                 width: '400%',
-                height: '400%'
+                height: '400%',
               }}>
-                <SlidePreview slide={slide} />  
+                <SlidePreview slide={slide} />
               </div>
             </div>
           </div>
-        )
+        );
       })}
     </div>
-  )
+  );
 }
 
-export { SlideList }
+export { SlideList };

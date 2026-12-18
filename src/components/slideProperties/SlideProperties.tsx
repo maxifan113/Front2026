@@ -2,25 +2,23 @@ import { useState, useRef } from 'react';
 import { Button } from '../button/Button.js';
 import { TextInput } from '../textInput/TextInput.js';
 import { BackgroundPanel } from '../backgroundPanel/BackgroundPanel.js';
-import type { Slide, AddTextParams, AddImageParams } from '../../index.js';
-import { useAppDispatch } from '../../store/hooks.js'
+import { useAppDispatch, useAppSelector } from '../../store/hooks.js'
 import { addTextToCurrentSlide, addImageToCurrentSlide } from '../../store/slices/presentationSlice.js';
 import styles from './SlideProperties.module.css';
 
-type SlidePropertiesProps = {
-  slide: Slide
-};
-
-function SlideProperties({ slide }: SlidePropertiesProps) {
+function SlideProperties() {
   const dispatch = useAppDispatch();
 
   const [textContent, setTextContent] = useState('Новый текст');
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  
+  const slide = useAppSelector((state) => {
+    const p = state.presentation.presentation;
+    return p?.slides.find((s) => s.id === p.activeSlideId) ?? null;
+  });  
 
   function handleAddText() {
-    if (!textContent.trim()) return;
+    if (!textContent.trim() || !slide) return;
     dispatch(addTextToCurrentSlide({
       slideId: slide.id,
       text: textContent,
@@ -43,7 +41,7 @@ function SlideProperties({ slide }: SlidePropertiesProps) {
   }
 
   function handleAddImage() {
-    if (!imageUrl) return;
+    if (!imageUrl || !slide) return;
     
     dispatch(addImageToCurrentSlide({
       slideId: slide.id,
@@ -54,6 +52,8 @@ function SlideProperties({ slide }: SlidePropertiesProps) {
     setImageUrl(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
   }
+
+  if (!slide) return null;
 
   return (
     <div className={styles.bottomPanel}>
@@ -73,7 +73,7 @@ function SlideProperties({ slide }: SlidePropertiesProps) {
       </div>
 
       <div className={styles.backgroundSection}>
-        <BackgroundPanel slide={slide} />
+        <BackgroundPanel/>
       </div>
     </div>
   )

@@ -35,14 +35,12 @@ import {
 
 export interface PresentationState {
   presentation: Presentation | null;
-  activeSlideId: string | null;
   selectedObjectIds: string[];
   isPreviewMode: boolean;
 }
 
 const initialState: PresentationState = {
   presentation: null,
-  activeSlideId: null,
   selectedObjectIds: [],
   isPreviewMode: false,
 };
@@ -53,7 +51,6 @@ export const presentationSlice = createSlice({
   reducers: {
     setPresentation: (state, action: PayloadAction<Presentation>) => {
       state.presentation = action.payload;
-      state.activeSlideId = action.payload.slides[0]?.id || null;
       state.selectedObjectIds = [];
     },
     updatePresentationName: (state, action: PayloadAction<string>) => {
@@ -62,7 +59,7 @@ export const presentationSlice = createSlice({
     addSlide: (state, action: PayloadAction<string | undefined>) => {
       if (state.presentation) { state.presentation = addSlideFn(state.presentation, action.payload) }
     },
-    removeSlides: (state, action: PayloadAction<string[]>) => {
+    removeSlide: (state, action: PayloadAction<string>) => {
       if (state.presentation) { state.presentation = removeSlidesFn(state.presentation, action.payload) }
     },
     moveSlide: (state, action: PayloadAction<MoveSlideParams>) => {
@@ -79,7 +76,10 @@ export const presentationSlice = createSlice({
     },
 
     removeObjectFromSlide: (state, action: PayloadAction<DeleteObjectParams>) => {
-      if (state.presentation) { state.presentation = removeObjFromSlideFn(state.presentation, action.payload) }
+      if (!state.presentation) return;
+      state.presentation = removeObjFromSlideFn(state.presentation, action.payload);
+      const removed = new Set(action.payload.objectIds);
+      state.selectedObjectIds = state.selectedObjectIds.filter(id => !removed.has(id));
     },
     moveObjectInSlide: (state, action: PayloadAction<MoveObjectParams>) => {
       if (state.presentation) { state.presentation = moveObjInSlideFn(state.presentation, action.payload) }
@@ -131,7 +131,7 @@ export const {
   setPresentation,
   updatePresentationName,
   addSlide,
-  removeSlides,
+  removeSlide,
   moveSlide,
   setActiveSlide,
   duplicateSlide,

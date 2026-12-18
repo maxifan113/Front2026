@@ -3,27 +3,24 @@ import styles from './Workspace.module.css';
 import { SlidePreview } from '../slidePreview/SlidePreview.js';
 import { SlideProperties } from '../slideProperties/SlideProperties.js';
 import { ObjectProperties } from '../objectProperties/ObjectProperties.js';
-import type { Presentation } from '../../types/presentations.js';
 import { useAppDispatch, useAppSelector } from '../../store/hooks.js';
 import { setSelectedObjects } from '../../store/slices/presentationSlice.js';
 import { useDrag, useResize, useDeleteObject } from '../../index.js';
 
-
-type WorkspaceProps = {
-  presentation: Presentation;
-};
-
-function WorkSpace({ presentation }: WorkspaceProps) {
+function WorkSpace() {
   const dispatch = useAppDispatch();
+  const activeSlide = useAppSelector((state) => {
+    const p = state.presentation.presentation;
+    return p?.slides.find((s) => s.id === p.activeSlideId) ?? null;
+  });
   const selectСontentIds = useAppSelector((state) => state.presentation.selectedObjectIds);
-  const activeSlide = presentation.slides.find((s) => s.id === presentation.activeSlideId) ?? null;
   const previewRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     dispatch(setSelectedObjects([]));
   }, [activeSlide?.id, dispatch]);
 
-  const { handleDragStart } = useDrag(activeSlide, selectСontentIds);
+const { handleDragStart, draftPositions } = useDrag(activeSlide, selectСontentIds);
   const { handleResizeStart } = useResize(activeSlide);
   useDeleteObject(activeSlide, selectСontentIds, (ids) => dispatch(setSelectedObjects(ids)));
 
@@ -45,12 +42,13 @@ function WorkSpace({ presentation }: WorkspaceProps) {
             onSelect={(ids) => dispatch(setSelectedObjects(ids))}
             onDragStart={handleDragStart}
             onResizeStart={handleResizeStart}
+            draftPositions={draftPositions}
           />
         </div>
-        <SlideProperties slide={activeSlide} />
+        <SlideProperties/>
       </div>
       <div className={styles.sidebar}>
-        <ObjectProperties slide={activeSlide} selectedIds={selectСontentIds} />
+        <ObjectProperties/>
       </div>
     </div>
   )

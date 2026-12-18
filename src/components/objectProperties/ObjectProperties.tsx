@@ -1,17 +1,19 @@
 import { TextStylePanel } from '../textStylesPAnel/TextStylePanel.js';
 import { Button } from '../button/Button.js';
-import { useAppDispatch } from '../../store/hooks.js';
+import { useAppDispatch, useAppSelector } from '../../store/hooks.js';
 import { removeObjectFromSlide} from '../../store/slices/presentationSlice.js';
-import type { Slide } from '../../types/slide.js';
 import styles from './ObjectProperties.module.css';
 
-type ObjectPropertiesProps = {
-  slide: Slide;
-  selectedIds: string[];
-};
-
-function ObjectProperties({ slide, selectedIds }: ObjectPropertiesProps) {
+function ObjectProperties() {
   const dispatch = useAppDispatch();
+  const slide = useAppSelector((state) => {
+    const p = state.presentation.presentation; 
+    return p?.slides.find((s) => s.id === p.activeSlideId) ?? null
+  });
+  const selectedIds = useAppSelector((state) => state.presentation.selectedObjectIds);
+
+  if (slide === null) return null;
+
   if (selectedIds.length === 0) {
     return (
       <div className={styles.emptyPanel}>
@@ -26,11 +28,7 @@ function ObjectProperties({ slide, selectedIds }: ObjectPropertiesProps) {
         <h3 className={styles.title}>Выделено объектов: {selectedIds.length}</h3>
         <Button 
           text="Удалить выделенные" 
-          onClick={() => {
-            selectedIds.forEach(id => {
-              dispatch(removeObjectFromSlide({ slideId: slide.id, objectId: id }));
-            });
-          }} 
+          onClick={() => {dispatch(removeObjectFromSlide({ slideId: slide.id, objectIds: selectedIds }))}}
         />
       </div>
     );
@@ -46,7 +44,7 @@ function ObjectProperties({ slide, selectedIds }: ObjectPropertiesProps) {
       </h3>
 
       {selectedObj.type === 'text' && (
-        <TextStylePanel slideId={slide.id} object={selectedObj} />
+        <TextStylePanel/>
       )}
 
       {selectedObj.type === 'image' && (
@@ -55,7 +53,7 @@ function ObjectProperties({ slide, selectedIds }: ObjectPropertiesProps) {
 
       <Button 
         text="Удалить объект" 
-        onClick={() => dispatch(removeObjectFromSlide({ slideId: slide.id, objectId: selectedObj.id }))}
+          onClick={() => {dispatch(removeObjectFromSlide({ slideId: slide.id, objectIds: [selectedObj.id] }))}}
       />
     </div>
   );

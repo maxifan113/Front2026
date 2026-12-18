@@ -1,34 +1,32 @@
 import { useState, useEffect } from 'react';
+import { useAppDispatch, useAppSelector } from '../../store/hooks.js';
 import { SlidePreview } from '../slidePreview/SlidePreview.js';
 import { Button } from '../button/Button.js';
-import type { Presentation } from '../../types/presentations.js';
 import styles from './PreviewOverlay.module.css';
 
-type PreviewOverlayProps = {
-  presentation: Presentation;
-  onClose: () => void;
-};
-
-function PreviewOverlay({ presentation, onClose }: PreviewOverlayProps) {
+function PreviewOverlay({ onClose }: { onClose: () => void }) {
+  const presentation = useAppSelector((state) => state.presentation.presentation);
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  const currentSlide = presentation.slides[currentIndex];
+  const slidesCount = presentation?.slides.length ?? 0;
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === 'Escape') onClose();
       if (e.key === 'ArrowRight') {
-        setCurrentIndex((prev) => Math.min(prev + 1, presentation.slides.length - 1));
+        setCurrentIndex((prev) => Math.min(prev + 1, slidesCount - 1));
       }
       if (e.key === 'ArrowLeft') {
         setCurrentIndex((prev) => Math.max(prev - 1, 0));
       }
     }
-
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose, presentation.slides.length]);
+  }, [onClose, slidesCount]);
 
+  if (!presentation) return null;
+
+  const currentSlide = presentation.slides[currentIndex];
   if (!currentSlide) return null;
 
   return (

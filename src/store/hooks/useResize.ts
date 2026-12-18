@@ -6,6 +6,8 @@ import type { Slide } from '../../types/slide.js';
 
 export function useResize(slide: Slide | null) {
   const [isResizing, setIsResizing] = useState(false);
+  const dispatch = useAppDispatch();
+
   const resizeStartRef = useRef<{
     mouseX: number;
     mouseY: number;
@@ -16,7 +18,6 @@ export function useResize(slide: Slide | null) {
 
   useEffect(() => {
   if (!isResizing || !slide) return;
-  const dispatch = useAppDispatch();
 
   function handleMouseMove(e: MouseEvent) {
     if (!resizeStartRef.current || !slide) return;

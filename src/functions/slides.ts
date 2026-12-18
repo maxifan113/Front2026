@@ -31,10 +31,10 @@ function addSlide(presentation: Presentation, slideName?: string): Presentation 
   }
 };
 
-function removeSlides(presentation: Presentation, slideIds: string[]): Presentation {
+function removeSlides(presentation: Presentation, slideId: string): Presentation {
   return {
     ...presentation,
-    slides: presentation.slides.filter(slide => !slideIds.includes(slide.id))
+    slides: presentation.slides.filter(slide => !slideId.includes(slide.id))
   }
 }
 
@@ -85,14 +85,17 @@ function duplicateSlide(presentation: Presentation, slideId: string): Presentati
     slides: newOrder
   }
 }
-
-function removeObjectFromSlide(presentation: Presentation, params: DeleteObjectParams): Presentation {
+function removeObjectFromSlide(presentation: Presentation,  params: DeleteObjectParams): Presentation {
+  const { slideId, objectIds } = params;
+  const idSet = new Set(objectIds);
   return {
     ...presentation,
-    slides: presentation.slides.map(s => 
-      s.id === params.slideId ? removeObject(s, params.objectId) : s
-    )
-  }
+    slides: presentation.slides.map(slide =>
+      slide.id === slideId
+        ? { ...slide, objects: slide.objects.filter(o => !idSet.has(o.id)) }
+        : slide
+    ),
+  };
 }
 
 function moveObjectInSlide(presentation: Presentation, params: MoveObjectParams): Presentation {
